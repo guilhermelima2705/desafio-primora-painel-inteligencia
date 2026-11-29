@@ -312,3 +312,6 @@ body {
 .recharts-surface:focus {
   outline: none;
 }
+.app-user-access { display:flex; align-items:center; gap:10px; margin-left:auto; min-width:0; }
+.app-user-access>span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px; font-size:12px; color:#103d4b; }
+@media(max-width:767px) { .app-header:has(.app-user-access) .app-header-caption,.app-header:has(.app-user-access) .app-academic-badge { display:none; } .app-user-access>span { max-width:150px; } }

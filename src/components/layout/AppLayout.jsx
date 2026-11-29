@@ -1,3 +1,5 @@
+import { useGestaoSessao } from '../../api/gestaoSessao.js';
+import { GESTAO_LOCAL } from '../../api/gestaoConfig.js';
 import { useState } from 'react';
 import { Button, Grid, Layout, Typography, Tag } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined, MenuOutlined } from '@ant-design/icons';
@@ -8,6 +10,7 @@ const { Header, Content, Footer } = Layout;
 const { Text } = Typography;
 
 export default function AppLayout() {
+  const {usuario,sair}=useGestaoSessao();
   const { lg: isDesktop = false } = Grid.useBreakpoint();
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -41,6 +44,7 @@ export default function AppLayout() {
           />
           <Text className="app-header-caption">Painel de Inteligência</Text>
           <Tag className="app-academic-badge">Protótipo acadêmico</Tag>
+          {GESTAO_LOCAL && <div className="app-user-access"><span title={usuario?.nome}>{usuario?.nome}</span><Button size="small" onClick={sair}>Sair</Button></div>}
         </Header>
 
         <Content className="app-content">

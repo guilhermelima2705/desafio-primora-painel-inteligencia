@@ -1,0 +1,14 @@
+.gestao-page { min-width: 0; }
+.gestao-toolbar, .gestao-session { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+.gestao-filtros { display:grid; grid-template-columns:minmax(180px,2fr) minmax(160px,1fr) minmax(130px,1fr) auto; gap:12px; align-items:end; margin-bottom:20px; }
+.gestao-filtros label { display:flex; flex-direction:column; gap:6px; min-width:0; font-weight:600; }
+.gestao-filtros .ant-select { width:100%; }
+.gestao-table { min-width:0; max-width:100%; }
+.gestao-table .ant-table-wrapper { max-width:100%; }
+.gestao-table .ant-pagination { flex-wrap:wrap; }
+.gestao-access { max-width:640px; margin:24px auto; }
+.gestao-page .ant-alert { margin-bottom:16px; }
+.gestao-drawer .ant-drawer-body { min-width:0; }
+.gestao-access .ant-input { font-family:inherit; }
+@media(max-width:767px) { .gestao-filtros { grid-template-columns:1fr; } .gestao-toolbar>button { width:100%; } .gestao-session { align-items:flex-start; } }
+

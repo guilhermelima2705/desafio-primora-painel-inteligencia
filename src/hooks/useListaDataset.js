@@ -1,15 +1,18 @@
+import { useGestaoSessao } from '../api/gestaoSessao.js';
+import { GESTAO_LOCAL } from '../api/gestaoConfig.js';
 import { useEffect, useState } from 'react';
 
 const carregando = { status: 'carregando', itens: [], geradoEm: null };
 
 export function useListaDataset(DAO) {
+  const {token,onNaoAutorizado}=useGestaoSessao();
   const [tentativa, setTentativa] = useState(0);
   const [resultado, setResultado] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const dao = new DAO({ signal });
+    const dao = new DAO({ signal, ...(GESTAO_LOCAL ? { token,onNaoAutorizado } : {}) });
 
     async function carregar() {
       try {
@@ -22,7 +25,7 @@ export function useListaDataset(DAO) {
 
     void carregar();
     return () => controller.abort();
-  }, [DAO, tentativa]);
+  }, [DAO, tentativa,token,onNaoAutorizado]);
 
   return {
     ...(resultado?.tentativa === tentativa ? resultado : carregando),

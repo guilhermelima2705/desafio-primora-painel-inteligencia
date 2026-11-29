@@ -255,3 +255,118 @@ Possíveis melhorias:
 - Persistir a seleção de unidade e de cliente.
 - Adicionar autenticação e isolamento real entre tenants, caso o projeto evolua além do protótipo.
 - Evoluir a API para aceitar cadastro e edição, hoje apenas leitura.
+
+## Gestão de Clientes — demonstração local (Etapa 3)
+
+> Atualização: o fluxo manual de token desta etapa foi substituído pelo login com usuário e senha da Etapa 4, descrito ao final deste README.
+
+Funcionalidade extra, independente da Sprint 7. A nova opção é a primeira do menu; a Visão Geral permanece em `/`. A rota administrativa é `/gestao-clientes`, disponível exclusivamente no Vite em desenvolvimento, acessado por loopback e com `VITE_API_BASE_URL` apontando para uma API HTTPS de loopback. Builds de produção não habilitam essa rota nem a opção de menu.
+
+### Iniciar
+
+1. Inicie o Docker Desktop já instalado e o contêiner PostgreSQL existente.
+2. Na raiz do backend, selecione explicitamente a demonstração local e prepare o acesso:
+
+```powershell
+. .\scripts\Set-PrimoraGestaoDemoEnvironment.ps1
+. .\scripts\Set-PrimoraGestaoAccess.ps1 -CopiarToken
+dotnet run --project src/Primora.Api -c Release --launch-profile https
+```
+
+Esses scripts pertencem ao backend e usam somente `127.0.0.1:5433/primora_gestao_demo`. Não utilize os scripts de conexão do Neon. O script de acesso já existente guarda a chave com DPAPI e copia o token de uma hora quando solicitado; nenhuma chave JWT deve ser fornecida ao frontend.
+
+3. No frontend, mantenha a configuração local ignorada pelo Git:
+
+```dotenv
+VITE_API_BASE_URL=https://localhost:7246
+```
+
+4. Execute `npm.cmd run dev -- --host 127.0.0.1` e acesse `http://127.0.0.1:5173/gestao-clientes`.
+5. Cole o token no campo de acesso e clique em **Acessar gestão**. Não envie tokens pelo chat. Limpe a área de transferência depois de colar.
+
+O token permanece exclusivamente no estado React durante a navegação. Recarregar a página ou encerrar o acesso exige informar outro token. Não há localStorage, sessionStorage, arquivo de token ou variável VITE de credenciais. O navegador envia Bearer somente à API HTTPS local, sem cookies, sem cache e sem seguir redirecionamentos. A autorização de perfil e unidade continua sendo feita pelo backend.
+
+### Tela e comportamento
+
+- Pesquisa por nome e filtros combinados por unidade e status são aplicados pelo botão Pesquisar.
+- Paginação é feita pelo servidor. Seleções de filtros reiniciam a primeira página.
+- Ações Editar e Ativar/Desativar ficam no menu Ações de cada linha.
+- Cadastro e edição usam Drawer responsivo com nome obrigatório (200 caracteres), unidade válida, e-mail opcional validado (254) e telefone opcional (30).
+- O envio é bloqueado enquanto há uma mutação em andamento; falhas preservam o formulário.
+- Edições e mudanças de status enviam `versaoEdicao`. Um 409 impede repetir o salvamento com a versão antiga. **Carregar versão atual** solicita confirmação antes de substituir os campos preenchidos; não há sobrescrita automática.
+- Falhas 400/401/403/404/409 e de conexão/servidor têm mensagens específicas. Um 401 encerra o acesso em memória e solicita novo token.
+- Listagens anteriores são canceladas ao trocar filtros, página, sessão ou sair da tela.
+- **Ver histórico** só aparece com vínculo histórico. Antes de navegar, o cliente acadêmico e sua unidade são conferidos. O Histórico aceita `?clienteId=...&tenantId=...`; um vínculo ausente mostra aviso, sem selecionar silenciosamente outro cliente.
+- Clientes administrativos novos não recebem eventos ou scores fictícios.
+- Em telas pequenas, filtros ficam empilhados, o Drawer ocupa a largura disponível e a rolagem horizontal da tabela fica dentro dela.
+
+### Organização
+
+- `src/api/gestaoConfig.js`: habilitação estritamente local.
+- `src/api/gestaoHttp.js`: Bearer, transporte, cancelamento e erros.
+- `src/api/gestaoSessao.js` e `src/components/GestaoSessaoProvider.jsx`: sessão em memória.
+- `src/dao/GestaoClienteDAO.js`: listar, buscarPorId, criar, editar e alterarStatus.
+- `src/pages/GestaoClientes/`: página, Drawer, filtros, tabela e estilos.
+- `tests/gestao/`: contratos HTTP e integração local opcional.
+
+O ClienteDAO acadêmico e os cálculos do Comparativo permanecem preservados. Nenhuma dependência adicional foi instalada.
+
+### Testes
+
+```powershell
+node --test tests/gestao/dao.test.js tests/sprint5/*.test.js tests/sprint6/*.test.js src/pages/Comparativo/indicadores.test.js
+npm.cmd run lint
+npm.cmd run build
+```
+
+Para o teste opcional dos DAOs contra a API real, com a API local iniciada, execute na raiz do backend:
+
+```powershell
+. .\scripts\Set-PrimoraGestaoDemoEnvironment.ps1
+. .\scripts\Set-PrimoraGestaoAccess.ps1
+$env:PRIMORA_GESTAO_TEST_TOKEN = $PrimoraGestaoToken
+. .\scripts\Set-PrimoraGestaoAccess.ps1 -Perfil Consulta
+$env:PRIMORA_GESTAO_NEGADO_TOKEN = $PrimoraGestaoToken
+node --use-system-ca --test '..\desafio-primora-painel-inteligencia\tests\gestao\integracao-local.test.js'
+Remove-Item Env:PRIMORA_GESTAO_TEST_TOKEN, Env:PRIMORA_GESTAO_NEGADO_TOKEN
+```
+
+O teste valida operações reais, filtros, concorrência e erros; compara os arrays acadêmicos antes e depois. Cria um cadastro com prefixo **[Teste Etapa 3]** e o deixa desativado ao final, sem exclusão física. Cada execução gera um cadastro identificado. Sem a variável de token, esse teste é ignorado. A conexão usa a confiança do certificado local do Windows, sem desativar a validação TLS.
+
+Para a revisão visual, conferir acesso, filtros, tabela, ações e Drawer em 320, 390, 768 e 1440 px; testar também token expirado, perfil Consulta, falha de conexão, formulário inválido, conflito entre duas abas e navegação de ida/volta do Histórico. Não publicar a gestão local no Vercel/Render.
+
+Validação visual concluída em 26/11/2026 no banco local: cadastro, edição, desativação/reativação, pesquisa, filtros combinados, lista vazia, troca de páginas e vínculo real com o Histórico. O teste de edição concorrente confirmou HTTP 409, preservação do formulário, bloqueio do salvamento antigo e recarga somente após confirmação. O seletor de paginação oferece 5, 10, 20 e 50 registros. Os formulários usam identificadores distintos para preservar a associação dos rótulos.
+
+As larguras 320, 390, 768 e 1440 px foram verificadas com sessão autenticada: sem rolagem horizontal da página, tabela com rolagem interna e Drawer dentro da largura disponível. Visão Geral, Comparativo e Histórico foram conferidos pela navegação. O console não apresentou erros ou avisos na conferência final. Permanecem os três cadastros iniciais ativos e três cadastros identificados de teste inativos (um automatizado e dois visuais), sem exclusão física. Nenhum dado acadêmico foi alterado.
+## Etapa 4 — Login local de demonstração
+
+Este fluxo substitui o acesso por colagem de JWT da Etapa 3. A rota inicial da demonstração local é `/login`; o usuário informa usuário e senha, e a API emite o token automaticamente. A interface usa o logo oficial, Ant Design e a identidade visual Primora, sem instruções de scripts na tela.
+
+Mantenha a configuração local:
+```dotenv
+VITE_API_BASE_URL=https://localhost:7246
+```
+
+Inicie o backend com os scripts `Set-PrimoraGestaoDemoEnvironment.ps1` e `Set-PrimoraGestaoLogin.ps1`, conforme o README do backend. Depois execute `npm.cmd run dev -- --host 127.0.0.1` neste frontend e acesse `http://127.0.0.1:5173/login`. A configuração e redefinição segura da senha são feitas apenas no backend, com Read-Host -AsSecureString; não coloque credenciais em arquivos do frontend.
+
+Após entrar, o usuário é encaminhado à Gestão de Clientes. As quatro páginas exigem sessão na demonstração; a navegação mantém a Gestão em primeiro lugar e a Visão Geral em `/`. O cabeçalho mostra a identificação e Sair. O JWT e a identificação permanecem exclusivamente em memória. Não há localStorage/sessionStorage nem VITE com senha/token. Recarregar a página exige novo login. Expiração de uma hora e HTTP 401 encerram a sessão com mensagem apropriada. Respostas atrasadas de uma sessão anterior não encerram um novo login.
+
+O carregamento acadêmico passa o Bearer somente quando a aplicação está na demonstração HTTPS local; produção continua sem login obrigatório. O ClienteDAO e UnidadeDAO preservam seus métodos; as fórmulas, dados acadêmicos e modelos permanecem os mesmos. O link do cadastro administrativo para o Histórico também usa a sessão.
+
+Arquivos principais adicionados: `src/pages/Login/`, `src/api/login.js`, `src/api/sessao.js`, `src/components/RotaProtegida.jsx` e `tests/login/`. A sessão existente foi reutilizada, assim como o DAO administrativo.
+
+```powershell
+npm.cmd run lint
+npm.cmd run build
+node --test tests/login/*.test.js tests/gestao/*.test.js tests/sprint5/*.test.js tests/sprint6/*.test.js src/pages/Comparativo/indicadores.test.js
+```
+
+Os dois testes de integração real são opcionais e ficam ignorados sem credenciais de teste no ambiente do processo. Foram executados separadamente contra a API HTTPS local, incluindo autenticação, consultas dos DAOs acadêmicos e CRUD com token emitido pelo login. Nunca grave essas variáveis em .env ou VITE. O teste de CRUD deixa um cadastro identificado desativado, sem exclusão física.
+
+A validação de navegador cobriu campos obrigatórios, mensagem genérica para credenciais incorretas, visualizar/ocultar senha, bloqueio das quatro rotas sem sessão e larguras 320, 390, 768 e 1440 px, sem rolagem horizontal. Logout, expiração e proteção contra respostas antigas também têm testes automatizados. A tela de login fica aberta para a validação manual final do usuário. Permanece o aviso não bloqueante de bundle acima de 500 kB.
+
+Esta autenticação é exclusivamente local. Nenhuma configuração do Vercel, Render ou Neon foi alterada. Um futuro acesso administrativo público exigirá planejamento próprio de identidade e autorização.
+
+Arquivos criados na Etapa 4: src/api/login.js, src/api/sessao.js, src/components/RotaProtegida.jsx, src/pages/Login/index.jsx, src/pages/Login/login.css, tests/login/login.test.js, tests/login/sessao.test.js e tests/login/integracao-local.test.js.
+
+Arquivos anteriores ajustados nesta etapa: src/components/GestaoSessaoProvider.jsx, src/api/http.js, src/api/gestaoHttp.js, src/hooks/useListaDataset.js, src/pages/GestaoClientes/index.jsx, src/routes/AppRoutes.jsx, src/components/layout/AppLayout.jsx, src/styles/global.css, tests/gestao/integracao-local.test.js e README.md. As alterações anteriores do menu, Histórico, modelos e DAOs foram preservadas.
