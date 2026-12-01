@@ -379,3 +379,4 @@ A demonstração publicada exige login em todas as quatro páginas, começa em /
 A origem definida em VITE_DEMO_ORIGIN também precisa estar na lista CORS exata da API. Nunca use origem curinga para autorizar escrita. Verifique acesso direto e atualização das rotas na hospedagem; a aplicação utiliza BrowserRouter.
 
 Validação: npm.cmd run lint; npm.cmd run build; node --test tests/login/*.test.js tests/gestao/*.test.js tests/sprint5/*.test.js tests/sprint6/*.test.js src/pages/Comparativo/indicadores.test.js. Os testes reais opcionais criam cadastro identificado e o deixam inativo. Execute-os apenas no ambiente de demonstração.
+Endereço da demonstração isolada: https://primora-demonstracao.vercel.app. API exclusiva: https://primora-demo-api.onrender.com. A regra em vercel.json permite abrir e atualizar diretamente as rotas React.
