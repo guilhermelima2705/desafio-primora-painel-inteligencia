@@ -1,5 +1,5 @@
 import { useGestaoSessao } from '../../api/gestaoSessao.js';
-import { GESTAO_LOCAL } from '../../api/gestaoConfig.js';
+import { GESTAO_HABILITADA } from '../../api/gestaoConfig.js';
 import { useState } from 'react';
 import { Button, Grid, Layout, Typography, Tag } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined, MenuOutlined } from '@ant-design/icons';
@@ -44,7 +44,7 @@ export default function AppLayout() {
           />
           <Text className="app-header-caption">Painel de Inteligência</Text>
           <Tag className="app-academic-badge">Protótipo acadêmico</Tag>
-          {GESTAO_LOCAL && <div className="app-user-access"><span title={usuario?.nome}>{usuario?.nome}</span><Button size="small" onClick={sair}>Sair</Button></div>}
+          {GESTAO_HABILITADA && <div className="app-user-access"><span title={usuario?.nome}>{usuario?.nome}</span><Button size="small" onClick={sair}>Sair</Button></div>}
         </Header>
 
         <Content className="app-content">

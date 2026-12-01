@@ -4,13 +4,19 @@ export function gestaoDisponivel({
   desenvolvimento = import.meta.env?.DEV,
   origem = globalThis.location?.origin,
   baseUrl = import.meta.env?.VITE_API_BASE_URL,
+  modo = import.meta.env?.VITE_APP_MODE,
+  origemDemonstracao = import.meta.env?.VITE_DEMO_ORIGIN,
 } = {}) {
   try {
     const api = new URL(baseUrl);
-    return desenvolvimento === true && loopback(new URL(origem).hostname)
-      && api.protocol === 'https:' && loopback(api.hostname) && !api.username && !api.password;
+    const frontend = new URL(origem);
+    if (api.protocol !== 'https:' || api.username || api.password) return false;
+    if (modo === 'demonstracao') {
+      return frontend.protocol === 'https:' && !loopback(frontend.hostname)
+        && !loopback(api.hostname) && frontend.origin === origemDemonstracao;
+    }
+    return desenvolvimento === true && loopback(frontend.hostname) && loopback(api.hostname);
   } catch { return false; }
 }
 
-export const GESTAO_LOCAL = gestaoDisponivel();
-
+export const GESTAO_HABILITADA = gestaoDisponivel();

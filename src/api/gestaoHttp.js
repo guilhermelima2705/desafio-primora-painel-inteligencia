@@ -8,7 +8,7 @@ const mensagens = {
   400: 'Confira os campos informados.',
   401: 'Sessão ausente ou expirada. Entre novamente.',
   403: 'Seu acesso não permite esta operação ou unidade.',
-  404: 'Cadastro não encontrado ou gestão local desabilitada.',
+  404: 'Cadastro não encontrado ou gestão desabilitada.',
   409: 'Este cadastro foi alterado. Recarregue a versão atual antes de salvar novamente.',
 };
 
@@ -22,9 +22,9 @@ export class ErroGestao extends Error {
 
 export async function requisicaoGestao(caminho, { token, method = 'GET', dados, signal, onNaoAutorizado,
   baseUrl = import.meta.env?.VITE_API_BASE_URL, ...ambiente } = {}) {
-  if (!gestaoDisponivel({ baseUrl, ...ambiente })) throw new ErroGestao(0, 'A gestão está disponível somente na demonstração local com API HTTPS local.');
+  if (!gestaoDisponivel({ baseUrl, ...ambiente })) throw new ErroGestao(0, 'A gestão não está habilitada neste ambiente.');
   if (!token?.trim()) throw new ErroGestao(401, mensagens[401]);
-  if (!formatoTokenValido(token)) throw new ErroGestao(401, 'Cole somente o código do token gerado pelo script, sem comandos ou mensagens do terminal.');
+  if (!formatoTokenValido(token)) throw new ErroGestao(401, 'Sessão inválida. Entre novamente.');
   let resposta;
   try {
     resposta = await fetch(new URL(caminho, baseUrl), {
@@ -34,7 +34,7 @@ export async function requisicaoGestao(caminho, { token, method = 'GET', dados, 
     });
   } catch {
     signal?.throwIfAborted();
-    throw new ErroGestao(0, 'Não foi possível conectar à API local. Confira se ela está iniciada e tente novamente.');
+    throw new ErroGestao(0, 'Não foi possível conectar ao serviço. Aguarde e tente novamente.');
   }
   if (!resposta.ok) {
     if (resposta.status === 401) onNaoAutorizado?.();

@@ -8,7 +8,7 @@ export async function buscarLista(caminho, {
 
   let resposta;
   try {
-    if (token && !gestaoDisponivel({baseUrl,...ambiente})) throw new Error('A sessão local não pode ser enviada para este destino.');
+    if (token && !gestaoDisponivel({baseUrl,...ambiente})) throw new Error('A sessão não pode ser enviada para este destino.');
     resposta = await fetch(`${base}${caminho}`, { signal, ...(token ? { headers:{Authorization:`Bearer ${token}`},credentials:'omit',cache:'no-store',redirect:'error' } : {}) });
   } catch (erro) {
     signal?.throwIfAborted();

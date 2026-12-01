@@ -148,7 +148,7 @@ export default function GestaoClientes() {
   ];
   return <div className="gestao-page">
     {contextoMensagem}
-    <DashboardHeading eyebrow="Relacionamento e operação" title="Gestão de Clientes">Cadastre e organize clientes na demonstração local, preservando os indicadores acadêmicos.</DashboardHeading>
+    <DashboardHeading eyebrow="Relacionamento e operação" title="Gestão de Clientes">Cadastre e organize clientes na demonstração, preservando os indicadores acadêmicos.</DashboardHeading>
     <>
       <Card>
         <div className="gestao-toolbar"><div><h3>Clientes cadastrados</h3><span>Pesquisa, cadastro e desativação sem exclusão de dados.</span></div><Button type="primary" icon={<PlusOutlined />} onClick={() => abrir()} disabled={salvando || Boolean(acao)}>Novo cliente</Button></div>

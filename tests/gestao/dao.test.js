@@ -89,7 +89,7 @@ test('cancelamento preservado para descartar respostas antigas', async t => {
 test('texto copiado do terminal não é enviado como token', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', () => { throw new Error('não chamar'); });
   for (const token of ['Token de demonstração', 'PS C: exemplo', 'linha\nseguinte']) {
-    await assert.rejects(new GestaoClienteDAO({ ...opcoes, token }).listar(), error => error.status === 401 && error.message.includes('somente o código'));
+    await assert.rejects(new GestaoClienteDAO({ ...opcoes, token }).listar(), error => error.status === 401 && error.message.includes('Sessão inválida'));
   }
   assert.equal(fetch.mock.callCount(), 0);
 });

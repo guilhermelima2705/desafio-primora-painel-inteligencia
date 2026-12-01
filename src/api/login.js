@@ -12,7 +12,7 @@ export async function efetuarLogin(usuario, senha, {
   signal, baseUrl = import.meta.env?.VITE_API_BASE_URL, ...ambiente
 } = {}) {
   if (!gestaoDisponivel({ baseUrl, ...ambiente }))
-    throw new Error('O acesso de demonstração está disponível somente no ambiente local.');
+    throw new Error('O acesso de demonstração não está habilitado neste ambiente.');
   let resposta;
   try {
     resposta = await fetch(new URL('/auth/login',baseUrl), {

@@ -1,4 +1,4 @@
-import { GESTAO_LOCAL } from '../../api/gestaoConfig.js';
+import { GESTAO_HABILITADA } from '../../api/gestaoConfig.js';
 import { Drawer, Layout, Menu } from 'antd';
 import {
   TeamOutlined,
@@ -13,7 +13,7 @@ import primoraLogo from '../../assets/primora-logo.png';
 const { Sider } = Layout;
 
 const menuItems = [
-  ...(GESTAO_LOCAL ? [{ key: '/gestao-clientes', icon: <TeamOutlined />, label: 'Gestão de Clientes' }] : []),
+  ...(GESTAO_HABILITADA ? [{ key: '/gestao-clientes', icon: <TeamOutlined />, label: 'Gestão de Clientes' }] : []),
   { key: '/', icon: <AppstoreOutlined />, label: 'Visão Geral' },
   { key: '/comparativo', icon: <BarChartOutlined />, label: 'Comparativo' },
   {

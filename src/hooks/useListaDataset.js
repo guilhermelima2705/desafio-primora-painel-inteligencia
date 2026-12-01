@@ -1,5 +1,5 @@
 import { useGestaoSessao } from '../api/gestaoSessao.js';
-import { GESTAO_LOCAL } from '../api/gestaoConfig.js';
+import { GESTAO_HABILITADA } from '../api/gestaoConfig.js';
 import { useEffect, useState } from 'react';
 
 const carregando = { status: 'carregando', itens: [], geradoEm: null };
@@ -12,7 +12,7 @@ export function useListaDataset(DAO) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const dao = new DAO({ signal, ...(GESTAO_LOCAL ? { token,onNaoAutorizado } : {}) });
+    const dao = new DAO({ signal, ...(GESTAO_HABILITADA ? { token,onNaoAutorizado } : {}) });
 
     async function carregar() {
       try {

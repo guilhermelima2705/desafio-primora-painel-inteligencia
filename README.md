@@ -370,3 +370,12 @@ Esta autenticação é exclusivamente local. Nenhuma configuração do Vercel, R
 Arquivos criados na Etapa 4: src/api/login.js, src/api/sessao.js, src/components/RotaProtegida.jsx, src/pages/Login/index.jsx, src/pages/Login/login.css, tests/login/login.test.js, tests/login/sessao.test.js e tests/login/integracao-local.test.js.
 
 Arquivos anteriores ajustados nesta etapa: src/components/GestaoSessaoProvider.jsx, src/api/http.js, src/api/gestaoHttp.js, src/hooks/useListaDataset.js, src/pages/GestaoClientes/index.jsx, src/routes/AppRoutes.jsx, src/components/layout/AppLayout.jsx, src/styles/global.css, tests/gestao/integracao-local.test.js e README.md. As alterações anteriores do menu, Histórico, modelos e DAOs foram preservadas.
+## Demonstração publicada isolada
+
+No novo projeto Vercel, configure VITE_APP_MODE=demonstracao, VITE_DEMO_ORIGIN com a origem HTTPS exata desse frontend e VITE_API_BASE_URL com a API exclusiva de demonstração. São configurações públicas; nenhuma delas deve conter senha, token ou chave JWT. O projeto acadêmico existente mantém sua configuração, sem habilitar esse modo.
+
+A demonstração publicada exige login em todas as quatro páginas, começa em /login e encaminha para /gestao-clientes após autenticação. JWT permanece somente em memória; atualizar a página exige novo login. A demonstração local continua funcionando com Vite em loopback e API HTTPS local. Mudanças de variáveis VITE exigem novo build.
+
+A origem definida em VITE_DEMO_ORIGIN também precisa estar na lista CORS exata da API. Nunca use origem curinga para autorizar escrita. Verifique acesso direto e atualização das rotas na hospedagem; a aplicação utiliza BrowserRouter.
+
+Validação: npm.cmd run lint; npm.cmd run build; node --test tests/login/*.test.js tests/gestao/*.test.js tests/sprint5/*.test.js tests/sprint6/*.test.js src/pages/Comparativo/indicadores.test.js. Os testes reais opcionais criam cadastro identificado e o deixam inativo. Execute-os apenas no ambiente de demonstração.

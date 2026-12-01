@@ -6,7 +6,7 @@ import { Navigate, useNavigate } from 'react-router';
 import logo from '../../assets/primora-logo.png';
 import { efetuarLogin } from '../../api/login.js';
 import { useGestaoSessao } from '../../api/gestaoSessao.js';
-import { GESTAO_LOCAL } from '../../api/gestaoConfig.js';
+import { GESTAO_HABILITADA } from '../../api/gestaoConfig.js';
 import './login.css';
 
 export default function Login() {
@@ -18,7 +18,7 @@ export default function Login() {
   const trava=useRef(false);
   const requisicao=useRef(null);
   useEffect(()=>()=>requisicao.current?.abort(),[]);
-  if (!GESTAO_LOCAL) return <Navigate to="/" replace />;
+  if (!GESTAO_HABILITADA) return <Navigate to="/" replace />;
   if (token && !sessaoExpirada({token,expiraEm})) return <Navigate to="/gestao-clientes" replace />;
   const autenticar=async ({usuario,senha})=>{
     if (trava.current) return;
